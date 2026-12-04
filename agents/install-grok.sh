@@ -12,4 +12,4 @@ command -v curl >/dev/null 2>&1 || {
   exit 1
 }
 
-curl -fsSL https://x.ai/cli/install.sh | bash
+curl -fsSL https://x.ai/cli/unified/install.sh | bash
