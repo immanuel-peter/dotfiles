@@ -1,5 +1,15 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
+    { "action": "shell", "resource": "git clean -f*", "effect": "ask" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" }
+  ],
   "mcp": {
     "Hugging Face": {
       "type": "remote",
@@ -103,5 +113,13 @@
       "url": "https://mcp.openrouter.ai/mcp",
       "enabled": true
     }
-  }
+  },
+  "plugins": [
+    {
+      "package": "opencode-auto-permissions",
+      "options": {
+        "model": "meta/muse-ember-1.0"
+      }
+    }
+  ]
 }
