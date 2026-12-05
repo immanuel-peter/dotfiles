@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "outputStyle": "Concise",
+  "autoMemoryEnabled": false,
+  "inputNeededNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "attribution": false
+}
