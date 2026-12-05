@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bootstrap a machine for coding agents: git identity, Linux apt packages,
-# nvm + Node LTS, HF CLI, rclone, agent CLIs, MCP configs, skills.
+# nvm + Node LTS, HF CLI, rclone, agent CLIs and configs, MCP tools, skills.
 #
 #   curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/setup.sh | bash
 #
@@ -83,6 +83,20 @@ configure_git_identity() {
   set_git_global_if_unset user.email "immanuel.peter1@gmail.com"
 }
 
+is_checkout() {
+  local dir="$1"
+  [[ -f "$dir/deps/install-apt.sh" \
+    && -f "$dir/deps/install-hf.sh" \
+    && -f "$dir/deps/install-rclone.sh" \
+    && -f "$dir/deps/install-node.sh" \
+    && -f "$dir/deps/install-mcp-tools.sh" \
+    && -f "$dir/agents/install.sh" \
+    && -f "$dir/agents/configure.sh" \
+    && -f "$dir/agents/configure.mjs" \
+    && -f "$dir/skills/install.sh" \
+    && -f "$dir/machine-info.sh" ]]
+}
+
 # Checkout next to this script, or a fetched tarball of DOTFILES_REPO@DOTFILES_REF.
 # `curl …/setup.sh | bash` has no script path, so that path always fetches.
 resolve_root() {
@@ -92,15 +106,7 @@ resolve_root() {
     dir="$(cd "$(dirname "$src")" && pwd)"
   fi
 
-  if [[ -n "$dir" \
-    && -f "$dir/deps/install-apt.sh" \
-    && -f "$dir/deps/install-hf.sh" \
-    && -f "$dir/deps/install-rclone.sh" \
-    && -f "$dir/deps/install-node.sh" \
-    && -f "$dir/agents/install.sh" \
-    && -f "$dir/mcp/install.sh" \
-    && -f "$dir/skills/install.sh" \
-    && -f "$dir/machine-info.sh" ]]; then
+  if [[ -n "$dir" ]] && is_checkout "$dir"; then
     ROOT="$dir"
     return
   fi
@@ -116,12 +122,12 @@ resolve_root() {
 
   extracted=""
   for candidate in "$tmp"/*; do
-    if [[ -d "$candidate" && -f "$candidate/deps/install-apt.sh" && -f "$candidate/deps/install-hf.sh" && -f "$candidate/deps/install-rclone.sh" && -f "$candidate/deps/install-node.sh" && -f "$candidate/agents/install.sh" ]]; then
+    if [[ -d "$candidate" ]] && is_checkout "$candidate"; then
       extracted="$candidate"
       break
     fi
   done
-  [[ -n "$extracted" ]] || die "Archive from ${ARCHIVE_URL} is missing deps/install-apt.sh, deps/install-hf.sh, deps/install-rclone.sh, deps/install-node.sh, or agents/install.sh"
+  [[ -n "$extracted" ]] || die "Archive from ${ARCHIVE_URL} is missing bootstrap files"
 
   ROOT="$extracted"
   ok "Fetched repo into ${ROOT}"
@@ -137,11 +143,8 @@ run_installer() {
 
 main() {
   printf '%s\n' "${C_BOLD}Dotfiles setup${C_RESET}"
-  printf '%s\n\n' "${C_DIM}Git identity, Linux apt packages, HF CLI, rclone, Node LTS, agent CLIs, MCP configs, agent skills${C_RESET}"
+  printf '%s\n\n' "${C_DIM}Git identity, Linux apt packages, HF CLI, rclone, Node LTS, agent CLIs and configs, MCP tools, agent skills${C_RESET}"
 
-  # Fail before any installer. mcp/install.sh needs python3 and jq.
-  require_cmd python3 "needed to merge Codex MCP config"
-  require_cmd jq "needed to merge Claude MCP config"
   require_cmd git "needed to set user.name and user.email"
 
   resolve_root
@@ -163,13 +166,15 @@ main() {
   echo
   run_installer "Agents install" "${ROOT}/agents/install.sh"
   echo
-  run_installer "MCP install" "${ROOT}/mcp/install.sh"
+  run_installer "MCP tools install" "${ROOT}/deps/install-mcp-tools.sh"
+  echo
+  run_installer "Agent configuration" "${ROOT}/agents/configure.sh"
   echo
   run_installer "Skills install" "${ROOT}/skills/install.sh"
   echo
 
   info "Setup complete"
-  ok "Git identity, Linux apt packages, HF CLI, rclone, Node LTS via nvm, agent CLIs, MCP configs, and agent skills"
+  ok "Git identity, Linux apt packages, HF CLI, rclone, Node LTS via nvm, agent CLIs and configs, MCP tools, and agent skills"
   ok "Open a new shell so nvm's node is on PATH"
   echo
   info "Machine info"

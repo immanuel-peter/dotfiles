@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Bootstrap nvm + Node.js LTS on a fresh remote machine.
 #
-# Does not install MCP configs — run mcp/install.sh after this.
-#
 #   curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/deps/install-node.sh | bash
 #
 # Override the GitHub source with DOTFILES_REPO / DOTFILES_REF if needed.
@@ -10,7 +8,7 @@ set -euo pipefail
 
 DOTFILES_REPO="${DOTFILES_REPO:-immanuel-peter/dotfiles}"
 DOTFILES_REF="${DOTFILES_REF:-main}"
-MCP_INSTALL_URL="https://raw.githubusercontent.com/${DOTFILES_REPO}/${DOTFILES_REF}/mcp/install.sh"
+RAW_BASE="https://raw.githubusercontent.com/${DOTFILES_REPO}/${DOTFILES_REF}"
 
 NVM_VERSION="v0.40.6"
 NVM_INSTALL_URL="https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh"
@@ -112,20 +110,22 @@ main() {
   info "Done"
   ok "Open a new shell (or: source ${NVM_DIR/#$HOME/~}/nvm.sh)"
 
-  # setup.sh runs MCP itself; don't tell the user to do that next.
   if [[ -n "${DOTFILES_SETUP:-}" ]]; then
     return
   fi
 
-  local sibling=""
+  local root=""
   local src="${BASH_SOURCE[0]:-}"
   if [[ -n "$src" && -f "$src" ]]; then
-    sibling="$(cd "$(dirname "$src")/.." && pwd)/mcp/install.sh"
+    root="$(cd "$(dirname "$src")/.." && pwd)"
   fi
-  if [[ -n "$sibling" && -f "$sibling" ]]; then
-    ok "Then install MCP configs:  $sibling"
+  if [[ -n "$root" && -f "$root/deps/install-mcp-tools.sh" && -f "$root/agents/configure.sh" ]]; then
+    ok "Install shared MCP tools: $root/deps/install-mcp-tools.sh"
+    ok "Apply agent configs: $root/agents/configure.sh"
+  else
+    ok "Install shared MCP tools: curl -fsSL ${RAW_BASE}/deps/install-mcp-tools.sh | bash"
+    ok "Apply agent configs: curl -fsSL ${RAW_BASE}/agents/configure.sh | bash"
   fi
-  ok "Or: curl -fsSL ${MCP_INSTALL_URL} | bash"
 }
 
 main "$@"

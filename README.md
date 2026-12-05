@@ -8,7 +8,7 @@ On a fresh box, no clone needed:
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/setup.sh | bash
 ```
 
-That sets git `user.name` and `user.email` when those global keys are unset, then installs Linux apt packages, HF CLI, rclone, nvm + Node LTS, the agent CLIs, MCP configs, and agent skills. To run one piece:
+That sets git `user.name` and `user.email` when those global keys are unset, then installs Linux apt packages, HF CLI, rclone, nvm + Node LTS, the agent CLIs, shared MCP tools, and agent skills. It also applies each agent's settings, MCP servers, and user instructions. The steps can run individually.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/deps/install-apt.sh | bash
@@ -16,7 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/deps/i
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/deps/install-rclone.sh | bash
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/deps/install-node.sh | bash
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/agents/install.sh | bash
-curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/mcp/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/deps/install-mcp-tools.sh | bash
+curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/agents/configure.sh | bash
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/skills/install.sh | bash
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/machine-info.sh | bash
 ```
@@ -57,44 +58,13 @@ Installs [nvm](https://github.com/nvm-sh/nvm) into `~/.nvm` if it is missing, th
 
 ## Agents — `agents/`
 
-Installs agent CLIs. Sign-in stays outside the scripts.
+`agents/install.sh` installs the CLIs for Claude Code, Codex, OpenCode, Grok Build, Muse Code, and T3 Code nightly. Sign in to each client separately.
 
-- Claude Code
-- Codex
-- OpenCode
-- Grok Build
-- Muse Code
-- T3 Code (nightly)
+`agents/configure.sh` applies the client configs to an existing machine. Pass `claude`, `codex`, `opencode`, `cursor`, or `t3` to configure one client. See [agent configuration](agents/README.md) for destinations and MCP environment variables.
 
-## MCP - `mcp/`
+## MCP tools — `deps/install-mcp-tools.sh`
 
-### MCP Servers
-
-- Hugging Face
-- Shadcn
-- Chrome Devtools
-- GitHub
-- Perplexity
-- DeepWiki
-- Markitdown
-- OpenAI Docs
-- Claude Code Docs
-- Brev Docs
-- xAI Docs
-- alphaXiv
-- Remotion
-- Playwright
-- Agent Browser
-- xurl
-
-### MCP Clients
-
-- Claude Code
-- Cursor
-- OpenAI Codex
-- OpenCode
-- Grok Build
-- Muse Code
+Installs the `agent-browser` and `xurl` CLIs and prepares Chrome for Agent Browser and Playwright MCP. Run it after installing Node.
 
 ## Skills — `skills/`
 
