@@ -25,7 +25,6 @@ SKILLS=(
   unslop
   upload-postplan
   wait-what
-  xurl
 )
 
 AGENTS_SKILLS="${HOME}/.agents/skills"

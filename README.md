@@ -64,7 +64,7 @@ Installs [nvm](https://github.com/nvm-sh/nvm) into `~/.nvm` if it is missing, th
 
 ## MCP tools — `deps/install-mcp-tools.sh`
 
-Installs the `agent-browser` and `xurl` CLIs and prepares Chrome for Agent Browser and Playwright MCP. Run it after installing Node.
+Installs the `agent-browser` CLI and prepares Chrome for Agent Browser and Playwright MCP. Run it after installing Node.
 
 ## Skills — `skills/`
 
@@ -72,6 +72,7 @@ Installed into `~/.agents/skills` and symlinked into `~/.claude/skills`.
 
 - asset-upload
 - bro
+- file-pr
 - frontend-design
 - gh
 - gh-stack
@@ -81,7 +82,6 @@ Installed into `~/.agents/skills` and symlinked into `~/.claude/skills`.
 - unslop
 - upload-postplan
 - wait-what
-- xurl
 
 ## Machine info — `machine-info.sh`
 

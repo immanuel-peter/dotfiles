@@ -219,7 +219,7 @@ try {
   if (!pending.length) console.log('Agent configuration is up to date.');
 
   if (client !== 't3') {
-    const envVars = ['HF_TOKEN', 'GITHUB_MCP_PAT', 'PERPLEXITY_API_KEY', 'ALPHAXIV_API_KEY', 'X_CLIENT_ID', 'X_CLIENT_SECRET'];
+    const envVars = ['HF_TOKEN', 'GITHUB_MCP_PAT', 'PERPLEXITY_API_KEY', 'ALPHAXIV_API_KEY'];
     const missing = envVars.filter((name) => !process.env[name]);
     if (missing.length) console.warn(`Set these MCP environment variables before starting the client: ${missing.join(', ')}`);
   }

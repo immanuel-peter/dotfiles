@@ -16,7 +16,6 @@ Shared agent skills. Installed into `~/.agents/skills` (the copy other clients r
 - [unslop](./unslop/SKILL.md) — cut AI tells from writing
 - [upload-postplan](./upload-postplan/SKILL.md) — publish an HTML file as a PostPlan Draft or new Version
 - [wait-what](./wait-what/SKILL.md) — re-pitch the last message with the missing context, in plain English
-- [xurl](./xurl/SKILL.md) — X API CLI: posts, search, DMs, media, XChat (`xurl` binary)
 
 ## Environment variables
 
