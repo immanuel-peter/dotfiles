@@ -4,6 +4,8 @@
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/setup.sh | bash
 ```
 
+Replace `bash` with `bash -s -- --profile ml` for model and data tools, or `bash -s -- --profile swe` for browser tools.
+
 Installs and configures:
 
 - **Git:** `user.name` and `user.email` (if unset)

@@ -15,6 +15,8 @@
 # sudo is used only for the apt steps.
 set -euo pipefail
 
+ELEVATE=(env)
+
 if [[ -t 1 ]]; then
   C_RESET=$'\033[0m'
   C_BOLD=$'\033[1m'
@@ -41,52 +43,15 @@ cloudflared_version() {
   cloudflared --version 2>/dev/null | awk 'NR==1 { print $3 }'
 }
 
-libatomic_installed() {
+package_installed() {
   local status
-  status="$(dpkg-query -W -f='${Status}' libatomic1 2>/dev/null || true)"
+  status="$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null || true)"
   [[ "$status" == "install ok installed" ]]
 }
 
-install_libatomic() {
-  info "Checking libatomic1"
-  if libatomic_installed; then
-    ok "libatomic1 already installed"
-    return
-  fi
-
-  info "Installing libatomic1"
-  local -a elevate=()
-  if (( EUID != 0 )); then
-    command -v sudo >/dev/null 2>&1 || die "Need root or sudo to install libatomic1"
-    sudo -n true </dev/null || die "Need passwordless or cached sudo. Run sudo -v separately, then retry."
-    elevate=(sudo -n)
-  fi
-
-  "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get update </dev/null
-  "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get install -y -o Dpkg::Options::=--force-confdef \
-      -o Dpkg::Options::=--force-confold libatomic1 </dev/null
-
-  libatomic_installed || die "libatomic1 install finished but the package is not installed"
-  ok "libatomic1 installed"
-}
-
-install_python_venv() {
-  info "Installing Python venv support"
-  local -a elevate=()
-  if (( EUID != 0 )); then
-    command -v sudo >/dev/null 2>&1 || die "Need root or sudo to install python3-venv"
-    sudo -n true || die "Need passwordless or cached sudo. Run sudo -v separately, then retry."
-    elevate=(sudo -n)
-  fi
-
-  "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get update </dev/null
-  "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get install -y -o Dpkg::Options::=--force-confdef \
-      -o Dpkg::Options::=--force-confold python3-venv </dev/null
-  ok "Python venv support installed"
+run_apt() {
+  "${ELEVATE[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
+    apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" </dev/null
 }
 
 link_tool() {
@@ -107,105 +72,32 @@ link_tool() {
   fi
 }
 
-install_terminal_tools() {
-  info "Installing terminal tools"
-  local -a elevate=(env)
-  if (( EUID != 0 )); then
-    command -v sudo >/dev/null 2>&1 || die "Need root or sudo to install terminal tools"
-    sudo -n true </dev/null || die "Need passwordless or cached sudo. Run sudo -v separately, then retry."
-    elevate=(sudo -n env)
-  fi
+install_key() (
+  local key_file
+  key_file="$(mktemp)"
+  trap 'rm -f "$key_file"' EXIT
+  curl -fsSL "$1" -o "$key_file"
+  "${ELEVATE[@]}" install -D -m 0644 "$key_file" "$2"
+)
 
-  "${elevate[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get update </dev/null
-  "${elevate[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get install -y -o Dpkg::Options::=--force-confdef \
-      -o Dpkg::Options::=--force-confold bat fd-find ripgrep micro </dev/null
-
-  link_tool bat batcat
-  link_tool fd fdfind
-  ok "Terminal tools installed"
-}
-
-install_cloudflared() {
-  info "Checking cloudflared"
-  if command -v cloudflared >/dev/null 2>&1; then
-    ok "cloudflared $(cloudflared_version) ($(command -v cloudflared))"
-    return
-  fi
-
-  command -v curl >/dev/null 2>&1 || die "Need curl to fetch the Cloudflare apt key"
-  local -a elevate=()
-  if (( EUID != 0 )); then
-    command -v sudo >/dev/null 2>&1 || die "Need root or sudo to install cloudflared"
-    sudo -n true || die "Need passwordless or cached sudo. Run sudo -v separately, then retry."
-    elevate=(sudo -n)
-  fi
-
-  info "Installing cloudflared"
-
-  "${elevate[@]}" mkdir -p --mode=0755 /usr/share/keyrings
-  curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg \
-    | "${elevate[@]}" tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
+configure_cloudflare_repo() {
+  info "Adding Cloudflare apt repository"
+  install_key https://pkg.cloudflare.com/cloudflare-main.gpg /usr/share/keyrings/cloudflare-main.gpg
   echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' \
-    | "${elevate[@]}" tee /etc/apt/sources.list.d/cloudflared.list >/dev/null
-
-  "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get update </dev/null
-  "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get install -y -o Dpkg::Options::=--force-confdef \
-      -o Dpkg::Options::=--force-confold cloudflared </dev/null
-
-  command -v cloudflared >/dev/null 2>&1 || die "cloudflared install finished but it is not on PATH"
-  ok "cloudflared $(cloudflared_version)"
+    | "${ELEVATE[@]}" tee /etc/apt/sources.list.d/cloudflared.list >/dev/null
 }
 
 gh_version() {
   gh --version 2>/dev/null | awk 'NR==1 { print $3 }'
 }
 
-install_gh() {
-  info "Installing GitHub CLI"
-  command -v dpkg >/dev/null 2>&1 || die "Need dpkg to configure the GitHub CLI apt repository"
-  local -a elevate=(env)
-  if (( EUID != 0 )); then
-    command -v sudo >/dev/null 2>&1 || die "Need root or sudo to install gh"
-    sudo -n true </dev/null || die "Need passwordless or cached sudo. Run sudo -v separately, then retry."
-    elevate=(sudo -n env)
-  fi
-
-  "${elevate[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get update </dev/null
-  "${elevate[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get install -y -o Dpkg::Options::=--force-confdef \
-      -o Dpkg::Options::=--force-confold wget ca-certificates </dev/null
-
-  if [[ ! -f /etc/apt/sources.list.d/github-cli.list ]]; then
-    info "Adding GitHub CLI apt repository"
-    "${elevate[@]}" mkdir -p -m 755 /etc/apt/keyrings
-    "${elevate[@]}" mkdir -p -m 755 /etc/apt/sources.list.d
-
-    local tmp_key
-    tmp_key="$(mktemp)"
-    wget -nv -O "$tmp_key" https://cli.github.com/packages/githubcli-archive-keyring.gpg
-    cat "$tmp_key" | "${elevate[@]}" tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
-    rm -f "$tmp_key"
-
-    "${elevate[@]}" chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-      | "${elevate[@]}" tee /etc/apt/sources.list.d/github-cli.list >/dev/null
-  else
-    ok "GitHub CLI apt repository already configured"
-  fi
-
-  "${elevate[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get update </dev/null
-  "${elevate[@]}" DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get install -y -o Dpkg::Options::=--force-confdef \
-      -o Dpkg::Options::=--force-confold gh </dev/null
-
-  command -v gh >/dev/null 2>&1 || die "gh install finished but it is not on PATH"
-  ok "gh $(gh_version)"
+configure_github_repo() {
+  info "Adding GitHub CLI apt repository"
+  local arch
+  arch="$(dpkg --print-architecture)"
+  install_key https://cli.github.com/packages/githubcli-archive-keyring.gpg /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  echo "deb [arch=${arch} signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+    | "${ELEVATE[@]}" tee /etc/apt/sources.list.d/github-cli.list >/dev/null
 }
 
 main() {
@@ -222,16 +114,53 @@ main() {
     return
   fi
 
-  install_terminal_tools
-  echo
-  install_python_venv
-  echo
-  install_libatomic
-  echo
-  install_cloudflared
-  echo
-  install_gh
-  echo
+  if (( EUID != 0 )); then
+    command -v sudo >/dev/null 2>&1 || die "Need root or sudo to install apt packages"
+    sudo -n true </dev/null || die "Need passwordless or cached sudo. Run sudo -v separately, then retry."
+    ELEVATE=(sudo -n env)
+  fi
+
+  local -a packages=(bat fd-find ripgrep micro python3-venv wget ca-certificates gh)
+  if ! package_installed libatomic1; then
+    packages+=(libatomic1)
+  fi
+
+  local add_cloudflare=0 add_github=0
+  if ! command -v cloudflared >/dev/null 2>&1; then
+    packages+=(cloudflared)
+    add_cloudflare=1
+  fi
+  if [[ ! -f /etc/apt/sources.list.d/github-cli.list ]]; then
+    add_github=1
+  fi
+
+  if (( add_cloudflare || add_github )); then
+    if ! command -v curl >/dev/null 2>&1 || ! package_installed ca-certificates; then
+      info "Installing prerequisites for repository downloads"
+      run_apt update
+      run_apt install -y curl ca-certificates
+    fi
+    "${ELEVATE[@]}" mkdir -p -m 0755 /etc/apt/sources.list.d
+  fi
+
+  if (( add_cloudflare )); then
+    configure_cloudflare_repo
+  fi
+  if (( add_github )); then
+    configure_github_repo
+  fi
+
+  info "Installing apt packages"
+  run_apt update
+  run_apt install -y "${packages[@]}"
+
+  link_tool bat batcat
+  link_tool fd fdfind
+  package_installed libatomic1 || die "libatomic1 install finished but the package is not installed"
+  command -v cloudflared >/dev/null 2>&1 || die "cloudflared install finished but it is not on PATH"
+  command -v gh >/dev/null 2>&1 || die "gh install finished but it is not on PATH"
+  ok "cloudflared $(cloudflared_version)"
+  ok "gh $(gh_version)"
   info "Done"
 }
 

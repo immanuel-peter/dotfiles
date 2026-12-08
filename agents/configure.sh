@@ -2,16 +2,20 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s [all|claude|codex|opencode|cursor|t3]\n' "${BASH_SOURCE[0]:-bash -s --}"
+  printf 'Usage: %s [all|claude|codex|opencode|cursor|t3] [--no-browser]\n' "${BASH_SOURCE[0]:-bash -s --}"
 }
 
-client="${1:-all}"
+client=all
+if (( $# )) && [[ "$1" != --no-browser ]]; then
+  client="${1:-all}"
+  shift
+fi
 case "$client" in
   -h|--help) usage; exit 0 ;;
   all|claude|codex|opencode|cursor|t3) ;;
   *) usage >&2; exit 1 ;;
 esac
-if (( $# > 1 )); then
+if (( $# > 1 )) || [[ $# == 1 && "$1" != --no-browser ]]; then
   usage >&2
   exit 1
 fi
@@ -66,4 +70,4 @@ case "$client" in
 esac
 
 npm install --prefix "$workspace" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund --prefer-offline --loglevel=error "${packages[@]}" >/dev/null
-node "$source_dir/configure.mjs" "$client" "$workspace"
+node "$source_dir/configure.mjs" "$client" "$workspace" "$@"

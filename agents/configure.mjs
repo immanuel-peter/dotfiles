@@ -5,7 +5,9 @@ import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-const [, , client, workspace] = process.argv;
+const [, , client, workspace, browserOption] = process.argv;
+const skipBrowser = browserOption === '--no-browser';
+const browserServers = new Set(['Chrome DevTools', 'Playwright', 'Agent Browser', 'chrome-devtools', 'playwright', 'agent-browser']);
 const require = createRequire(join(workspace, 'package.json'));
 const home = homedir();
 const pending = [];
@@ -110,13 +112,18 @@ function mergeSettings(config, defaults, edit, keys = []) {
   return merged;
 }
 
+function selectServers(servers) {
+  return skipBrowser ? Object.fromEntries(Object.entries(servers).filter(([name]) => !browserServers.has(name))) : servers;
+}
+
 function mergeServers(config, defaults, edit, key) {
+  const servers = selectServers(defaults);
   if (!Object.hasOwn(config, key) || config[key] === null) {
-    edit([key], defaults);
+    edit([key], servers);
     return;
   }
   object(config[key], key);
-  for (const [name, value] of Object.entries(defaults)) edit([key, name], value);
+  for (const [name, value] of Object.entries(servers)) edit([key, name], value);
 }
 
 function stageInstructions(path, source) {
@@ -150,7 +157,7 @@ async function codex() {
   const source = readSource('codex/config.toml');
   const { mcp_servers: servers, ...settings } = parse(source);
   stage(join(root, 'config.toml'), (current) => {
-    if (!current.trim()) return source;
+    if (!current.trim() && !skipBrowser) return source;
     let config;
     try {
       config = parse(current);
@@ -158,7 +165,7 @@ async function codex() {
       throw new Error('invalid TOML');
     }
     const updated = mergeSettings(config, settings);
-    if (servers) updated.mcp_servers = Object.assign(Object.create(null), object(config.mcp_servers ?? {}, 'mcp_servers'), servers);
+    if (servers) updated.mcp_servers = Object.assign(Object.create(null), object(config.mcp_servers ?? {}, 'mcp_servers'), selectServers(servers));
     if (isDeepStrictEqual(config, updated)) return current;
     const result = patch(current, updated);
     if (!isDeepStrictEqual(parse(result), updated)) throw new Error('could not merge the TOML configuration');

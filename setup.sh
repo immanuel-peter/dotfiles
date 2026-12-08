@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Bootstrap a machine for coding agents: git identity, Linux apt packages,
-# nvm + Node LTS, HF CLI, rclone, agent CLIs and configs, MCP tools, skills.
+# Bootstrap a machine for coding agents with the full, ml, or swe profile.
 #
 #   curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/setup.sh | bash
 #
-# From a checkout: ./setup.sh
+# From a checkout: ./setup.sh [--profile full|ml|swe]
 #
 # Override the GitHub source with DOTFILES_REPO / DOTFILES_REF if needed.
 set -euo pipefail
@@ -41,6 +40,10 @@ err()   { printf '%s  ✗%s %s\n' "${C_RED}" "${C_RESET}" "$*" >&2; }
 die() {
   err "$*"
   exit 1
+}
+
+usage() {
+  printf 'Usage: %s [--profile full|ml|swe]\n' "${BASH_SOURCE[0]:-bash -s --}"
 }
 
 cleanup() {
@@ -136,14 +139,34 @@ resolve_root() {
 run_installer() {
   local label="$1"
   local script="$2"
+  shift 2
   [[ -f "$script" ]] || die "Missing ${script}"
   # </dev/null so a curl|bash of this file cannot have its stdin eaten by a child.
-  bash "$script" </dev/null || die "${label} failed"
+  bash "$script" "$@" </dev/null || die "${label} failed"
 }
 
 main() {
+  local profile=full
+  if (( $# )); then
+    case "$1" in
+      -h|--help) usage; return ;;
+      --profile)
+        if (( $# != 2 )); then
+          usage >&2
+          return 1
+        fi
+        profile="$2"
+        ;;
+      *) usage >&2; exit 1 ;;
+    esac
+  fi
+  case "$profile" in
+    full|ml|swe) ;;
+    *) die "Unknown profile: ${profile}. Choose full, ml, or swe." ;;
+  esac
+
   printf '%s\n' "${C_BOLD}Dotfiles setup${C_RESET}"
-  printf '%s\n\n' "${C_DIM}Git identity, Linux apt packages, HF CLI, rclone, Node LTS, agent CLIs and configs, MCP tools, agent skills${C_RESET}"
+  printf '%s\n\n' "${C_DIM}Profile: ${profile}${C_RESET}"
 
   require_cmd git "needed to set user.name and user.email"
 
@@ -158,23 +181,29 @@ main() {
   echo
   run_installer "Apt packages" "${ROOT}/deps/install-apt.sh"
   echo
-  run_installer "HF CLI install" "${ROOT}/deps/install-hf.sh"
-  echo
-  run_installer "rclone install" "${ROOT}/deps/install-rclone.sh"
-  echo
+  if [[ "$profile" != swe ]]; then
+    run_installer "HF CLI install" "${ROOT}/deps/install-hf.sh"
+    echo
+    run_installer "rclone install" "${ROOT}/deps/install-rclone.sh"
+    echo
+  fi
   run_installer "Node install" "${ROOT}/deps/install-node.sh"
   echo
   run_installer "Agents install" "${ROOT}/agents/install.sh"
   echo
-  run_installer "MCP tools install" "${ROOT}/deps/install-mcp-tools.sh"
-  echo
-  run_installer "Agent configuration" "${ROOT}/agents/configure.sh"
+  local configure_args=(all)
+  if [[ "$profile" == ml ]]; then
+    configure_args+=(--no-browser)
+  else
+    run_installer "Browser tools install" "${ROOT}/deps/install-mcp-tools.sh"
+    echo
+  fi
+  run_installer "Agent configuration" "${ROOT}/agents/configure.sh" "${configure_args[@]}"
   echo
   run_installer "Skills install" "${ROOT}/skills/install.sh"
   echo
 
-  info "Setup complete"
-  ok "Git identity, Linux apt packages, HF CLI, rclone, Node LTS via nvm, agent CLIs and configs, MCP tools, and agent skills"
+  info "Setup complete (${profile})"
   ok "Open a new shell so nvm's node is on PATH"
   echo
   info "Machine info"
