@@ -4,18 +4,12 @@
 curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/setup.sh | bash
 ```
 
-Pass `--profile ml` or `--profile swe` with `bash -s --` when piping the script, or run `./setup.sh --profile ml` from a checkout.
+Replace `bash` with `bash -s -- --profile ml` for model and data tools, or `bash -s -- --profile swe` for browser tools.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/setup.sh | bash -s -- --profile ml
-```
+Installs and configures:
 
-All profiles set Git identity if unset, install nvm and Node LTS, and set up the Claude, Codex, OpenCode, Grok, Muse, and T3 CLIs, agent configs, and skills. On Debian and Ubuntu they also install `cloudflared`, `gh`, `bat`, `fd`, `rg`, `micro`, `python3-venv`, and `libatomic1`.
-
-| Profile | Additional tools |
-| --- | --- |
-| `full` (default) | `hf`, `rclone`, and browser tools |
-| `ml` | `hf` and `rclone` |
-| `swe` | `agent-browser`, Chrome, and browser MCP configuration |
-
-The `ml` profile skips browser installation and preserves any browser MCP entries already in your config.
+- **Git:** `user.name` and `user.email` (if unset)
+- **Apt (Debian/Ubuntu):** `cloudflared`, `gh`, `bat`, `fd`, `rg`, `micro`, `python3-venv`, `libatomic1`
+- **Tools:** `hf`, `rclone`, `nvm` + Node LTS, `agent-browser` + Chrome (Playwright MCP)
+- **Agents:** `claude`, `codex`, `opencode`, `grok`, `muse`, `t3` (CLIs, settings, MCPs, instructions)
+- **Skills:** `~/.agents/skills` (symlinked to `~/.claude/skills`)
