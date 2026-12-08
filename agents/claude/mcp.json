@@ -29,10 +29,6 @@
         "Authorization": "Bearer ${PERPLEXITY_API_KEY}"
       }
     },
-    "DeepWiki": {
-      "type": "http",
-      "url": "https://mcp.deepwiki.com/mcp"
-    },
     "Markitdown": {
       "command": "uvx",
       "args": ["markitdown-mcp"]
@@ -45,10 +41,6 @@
       "type": "http",
       "url": "https://code.claude.com/docs/mcp"
     },
-    "Brev Docs": {
-      "type": "http",
-      "url": "https://docs.nvidia.com/brev/_mcp/server"
-    },
     "xAI Docs": {
       "type": "http",
       "url": "https://docs.x.ai/api/mcp"
@@ -60,10 +52,6 @@
         "Authorization": "Bearer ${ALPHAXIV_API_KEY}"
       }
     },
-    "Remotion Documentation": {
-      "command": "npx",
-      "args": ["@remotion/mcp@latest"]
-    },
     "Playwright": {
       "command": "npx",
       "args": ["@playwright/mcp@latest"]
@@ -71,14 +59,6 @@
     "Agent Browser": {
       "command": "agent-browser",
       "args": ["mcp"]
-    },
-    "xurl": {
-      "command": "npx",
-      "args": ["-y", "@xdevplatform/xurl", "mcp", "https://api.x.com/mcp"],
-      "env": {
-        "CLIENT_ID": "${X_CLIENT_ID}",
-        "CLIENT_SECRET": "${X_CLIENT_SECRET}"
-      }
     },
     "OpenRouter": {
       "type": "http",

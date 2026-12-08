@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install agent-browser, Google Chrome for Playwright MCP, and xurl.
+# Install agent-browser and Google Chrome for Playwright MCP.
 set -euo pipefail
 
 DOTFILES_REPO="${DOTFILES_REPO:-immanuel-peter/dotfiles}"
@@ -128,44 +128,6 @@ ensure_playwright_chrome() {
   fi
 }
 
-# Global xurl is for the skill. The MCP server is `npx -y @xdevplatform/xurl mcp`.
-# xurl reads CLIENT_ID and CLIENT_SECRET; the client configs map those from
-# X_CLIENT_ID and X_CLIENT_SECRET.
-ensure_xurl() {
-  info "Checking xurl CLI"
-
-  if command -v xurl >/dev/null 2>&1; then
-    ok "xurl $(xurl version 2>/dev/null | awk '{print $NF}')"
-  else
-    if ! command -v npm >/dev/null 2>&1; then
-      warn "xurl not on PATH and npm is missing"
-      warn "Install Node first: curl -fsSL https://raw.githubusercontent.com/${DOTFILES_REPO}/${DOTFILES_REF}/deps/install-node.sh | bash"
-      return 0
-    fi
-
-    info "Installing @xdevplatform/xurl via npm -g"
-    if npm install -g @xdevplatform/xurl; then
-      ok "Installed $(command -v xurl)"
-    else
-      warn "npm install -g @xdevplatform/xurl failed; xurl skill commands will not run"
-      return 0
-    fi
-  fi
-
-  if [[ -f "${HOME}/.xurl/auth.yml" || -f "${HOME}/.xurl" ]]; then
-    ok "xurl credential store present (~/.xurl)"
-  elif [[ -n "${X_CLIENT_ID:-}" && -n "${X_CLIENT_SECRET:-}" ]]; then
-    ok "set: X_CLIENT_ID, X_CLIENT_SECRET (xurl first-run login)"
-  else
-    warn "xurl has no ~/.xurl credential store and X_CLIENT_ID/X_CLIENT_SECRET are unset"
-    printf '%s\n' "${C_DIM}Register the app yourself, then authenticate outside an agent session:${C_RESET}"
-    printf '  export X_CLIENT_ID="…"\n'
-    printf '  export X_CLIENT_SECRET="…"\n'
-    printf "  CLIENT_ID=\"\$X_CLIENT_ID\" CLIENT_SECRET=\"\$X_CLIENT_SECRET\" xurl auth oauth2\n"
-  fi
-}
-
 load_nvm
 ensure_agent_browser
 ensure_playwright_chrome
-ensure_xurl

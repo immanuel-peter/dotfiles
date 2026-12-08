@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/immanuel-peter/dotfiles/main/agents
 
 ## MCP prerequisites
 
-Run `./deps/install-mcp-tools.sh` for Agent Browser, Chrome for Playwright, and xurl. Export the environment variables for the MCP servers you use before starting your client.
+Run `./deps/install-mcp-tools.sh` for Agent Browser and Chrome for Playwright. Export the environment variables for the MCP servers you use before starting your client.
 
 | Variable | Server |
 | --- | --- |
@@ -62,4 +62,3 @@ Run `./deps/install-mcp-tools.sh` for Agent Browser, Chrome for Playwright, and 
 | `GITHUB_MCP_PAT` | GitHub |
 | `PERPLEXITY_API_KEY` | Perplexity |
 | `ALPHAXIV_API_KEY` | alphaXiv |
-| `X_CLIENT_ID`, `X_CLIENT_SECRET` | xurl |

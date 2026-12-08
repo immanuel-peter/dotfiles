@@ -26,9 +26,6 @@
         "Authorization": "Bearer ${env:PERPLEXITY_API_KEY}"
       }
     },
-    "DeepWiki": {
-      "url": "https://mcp.deepwiki.com/mcp"
-    },
     "Markitdown": {
       "command": "uvx",
       "args": ["markitdown-mcp"]
@@ -39,9 +36,6 @@
     "Claude Code Docs": {
       "url": "https://code.claude.com/docs/mcp"
     },
-    "Brev Docs": {
-      "url": "https://docs.nvidia.com/brev/_mcp/server"
-    },
     "xAI Docs": {
       "url": "https://docs.x.ai/api/mcp"
     },
@@ -51,10 +45,6 @@
         "Authorization": "Bearer ${env:ALPHAXIV_API_KEY}"
       }
     },
-    "Remotion Documentation": {
-      "command": "npx",
-      "args": ["@remotion/mcp@latest"]
-    },
     "Playwright": {
       "command": "npx",
       "args": ["@playwright/mcp@latest"]
@@ -62,14 +52,6 @@
     "Agent Browser": {
       "command": "agent-browser",
       "args": ["mcp"]
-    },
-    "xurl": {
-      "command": "npx",
-      "args": ["-y", "@xdevplatform/xurl", "mcp", "https://api.x.com/mcp"],
-      "env": {
-        "CLIENT_ID": "${env:X_CLIENT_ID}",
-        "CLIENT_SECRET": "${env:X_CLIENT_SECRET}"
-      }
     },
     "OpenRouter": {
       "url": "https://mcp.openrouter.ai/mcp"
