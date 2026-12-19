@@ -6,10 +6,6 @@
         "Authorization": "Bearer ${env:HF_TOKEN}"
       }
     },
-    "Shadcn": {
-      "command": "npx",
-      "args": ["shadcn@latest", "mcp"]
-    },
     "Chrome DevTools": {
       "command": "npx",
       "args": ["chrome-devtools-mcp@latest"]
@@ -19,25 +15,6 @@
       "headers": {
         "Authorization": "Bearer ${env:GITHUB_MCP_PAT}"
       }
-    },
-    "Perplexity": {
-      "url": "https://api.perplexity.ai/mcp",
-      "headers": {
-        "Authorization": "Bearer ${env:PERPLEXITY_API_KEY}"
-      }
-    },
-    "Markitdown": {
-      "command": "uvx",
-      "args": ["markitdown-mcp"]
-    },
-    "OpenAI Docs": {
-      "url": "https://developers.openai.com/mcp"
-    },
-    "Claude Code Docs": {
-      "url": "https://code.claude.com/docs/mcp"
-    },
-    "xAI Docs": {
-      "url": "https://docs.x.ai/api/mcp"
     },
     "alphaXiv": {
       "url": "https://api.alphaxiv.org/mcp/v1",
@@ -52,9 +29,6 @@
     "Agent Browser": {
       "command": "agent-browser",
       "args": ["mcp"]
-    },
-    "OpenRouter": {
-      "url": "https://mcp.openrouter.ai/mcp"
     }
   }
 }

@@ -19,11 +19,6 @@
       },
       "enabled": true
     },
-    "Shadcn": {
-      "type": "local",
-      "command": ["npx", "shadcn@latest", "mcp"],
-      "enabled": true
-    },
     "Chrome DevTools": {
       "type": "local",
       "command": ["npx", "chrome-devtools-mcp@latest"],
@@ -35,34 +30,6 @@
       "headers": {
         "Authorization": "Bearer {env:GITHUB_MCP_PAT}"
       },
-      "enabled": true
-    },
-    "Perplexity": {
-      "type": "remote",
-      "url": "https://api.perplexity.ai/mcp",
-      "headers": {
-        "Authorization": "Bearer {env:PERPLEXITY_API_KEY}"
-      },
-      "enabled": true
-    },
-    "Markitdown": {
-      "type": "local",
-      "command": ["uvx", "markitdown-mcp"],
-      "enabled": true
-    },
-    "OpenAI Docs": {
-      "type": "remote",
-      "url": "https://developers.openai.com/mcp",
-      "enabled": true
-    },
-    "Claude Code Docs": {
-      "type": "remote",
-      "url": "https://code.claude.com/docs/mcp",
-      "enabled": true
-    },
-    "xAI Docs": {
-      "type": "remote",
-      "url": "https://docs.x.ai/api/mcp",
       "enabled": true
     },
     "alphaXiv": {
@@ -81,11 +48,6 @@
     "Agent Browser": {
       "type": "local",
       "command": ["agent-browser", "mcp"],
-      "enabled": true
-    },
-    "OpenRouter": {
-      "type": "remote",
-      "url": "https://mcp.openrouter.ai/mcp",
       "enabled": true
     }
   },
