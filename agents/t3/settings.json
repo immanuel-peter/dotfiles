@@ -1,3 +1,15 @@
 {
-  "linkedEnvironmentsEnabled": true
+  "linkedEnvironmentsEnabled": true,
+  "fastWorktreeCheckout": true,
+  "agentFeedback": {
+    "mode": "auto"
+  },
+  "autoUpdateProviders": true,
+  "autoResumeLimitedThreads": true,
+  "guestSharingEnabled": true,
+  "threadGroupsEnabled": true,
+  "backgroundCompactionEnabled": true,
+  "mcpGatewayEnabled": true,
+  "idleCompaction": "onReturn",
+  "defaultRuntimeMode": "auto"
 }
