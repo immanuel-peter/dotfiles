@@ -20,7 +20,7 @@ So: CSS in `<style>`, JS in `<script>`, images and media via Asset URLs (`https:
 Design: apply the frontend-design skill. If it exists on the machine, use that copy. Otherwise curl it:
 
 ```bash
-curl -sS https://raw.githubusercontent.com/anthropics/claude-code/refs/heads/main/plugins/frontend-design/skills/frontend-design/SKILL.md
+curl -fsSL https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md
 ```
 
 Reports additionally:
