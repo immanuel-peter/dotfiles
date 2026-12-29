@@ -11,5 +11,21 @@
   "backgroundCompactionEnabled": true,
   "mcpGatewayEnabled": true,
   "idleCompaction": "onReturn",
-  "defaultRuntimeMode": "auto"
+  "defaultRuntimeMode": "auto",
+  "providerInstances": {
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "usageAccess": "allowed"
+    },
+    "codex": {
+      "driver": "codex",
+      "usageAccess": "allowed"
+    },
+    "opencode": {
+      "driver": "opencode",
+      "displayName": "OpenCode",
+      "enabled": true,
+      "usageAccess": "allowed"
+    }
+  }
 }
