@@ -55,7 +55,7 @@
     {
       "package": "opencode-auto-permissions",
       "options": {
-        "model": "meta/muse-ember-1.1"
+        "model": "console-openrouter/meta/muse-ember-1.1"
       }
     }
   ]
