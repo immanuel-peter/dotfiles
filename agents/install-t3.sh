@@ -7,6 +7,8 @@
 # The vendor script is POSIX sh. T3CODE_CHANNEL must be set on that shell.
 # On Debian and Ubuntu the CLI needs libatomic.so.1 from the libatomic1 package.
 # Sign-in stays with each provider CLI. Start the app with `t3`.
+# On Linux, literal `export *_KEY|*_TOKEN|*_PAT=` lines in ~/.bashrc are copied to
+# T3's service.env. Lines that need shell expansion are skipped.
 set -euo pipefail
 
 die() {
@@ -59,5 +61,26 @@ ensure_libatomic() {
   libatomic_present || die "libatomic1 install finished but libatomic.so.1 is still missing"
 }
 
+sync_service_env() {
+  [[ "$(uname -s)" == Linux && -f "$HOME/.bashrc" ]] || return 0
+  local root="${T3CODE_HOME:-$HOME/.t3}" vars tmp
+  root="${root/#\~/$HOME}"
+  vars="$(sed -nE 's/^export ([A-Z0-9_]+_(KEY|TOKEN|PAT)=[^$`]*)$/\1/p' "$HOME/.bashrc")"
+  if [[ -z "$vars" ]]; then
+    printf 'No keys exported in ~/.bashrc; add them and rerun install-t3.sh to fill service.env\n' >&2
+    return 0
+  fi
+
+  mkdir -p "$root"
+  tmp="$(mktemp "$root/service.env.XXXXXX")"
+  if [[ -f "$root/service.env" ]]; then
+    awk -F= 'NR == FNR { names[$1]; next } !($1 in names)' <(printf '%s\n' "$vars") "$root/service.env" > "$tmp"
+  fi
+  printf '%s\n' "$vars" >> "$tmp"
+  mv "$tmp" "$root/service.env"
+  printf 'Copied %s keys to %s. If the service is running, run: t3 service restart\n' "$(wc -l <<< "$vars" | tr -d ' ')" "$root/service.env"
+}
+
 ensure_libatomic
 curl -fsSL https://t3.codes/install.sh | T3CODE_CHANNEL=nightly sh
+sync_service_env

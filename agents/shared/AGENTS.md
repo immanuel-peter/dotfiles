@@ -6,7 +6,6 @@ This is the user-level AGENTS.md.
 
 ## T3 Code
 
-- If you are in T3 Code, environment variables must be accessed with `bash -ic`.
 - If a link or URL is not accessible over WebFetch or `fetch()`, then use Browser Use.
 - If an X post is given to read, delegate a Grok Build subagent to read the post via its X Search tool.
 

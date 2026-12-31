@@ -216,22 +216,7 @@ function cursor() {
 
 function t3() {
   const root = (process.env.T3CODE_HOME || join(home, '.t3')).replace(/^~(?=\/|$)/, home);
-  let addedKey = false;
-  stageJson(join(root, 'userdata', 'settings.json'), (config, edit) => {
-    const { providerInstances } = mergeSettings(config, readJsonSource('t3/settings.json'), edit);
-    const name = 'OPENCODE_API_KEY';
-    const environment = array(providerInstances.opencode.environment ?? [], 'providerInstances.opencode.environment');
-    // T3 blanks saved values and marks them valueRedacted, so a saved key is never overwritten here.
-    if (environment.some((entry) => entry?.name === name && (entry.value || entry.valueRedacted || entry.secret))) return;
-    const value = process.env[name];
-    if (!value) {
-      console.warn(`${name} is not set, so T3 Code's OpenCode provider has no key. Export it and run configure.sh t3 again.`);
-      return;
-    }
-    edit(['providerInstances', 'opencode', 'environment'], [...environment.filter((entry) => entry?.name !== name), { name, value, sensitive: true }]);
-    addedKey = true;
-  }, { allowBlank: true });
-  if (addedKey) pending.at(-1).mode = 0o600;
+  stageJson(join(root, 'userdata', 'settings.json'), (config, edit) => mergeSettings(config, readJsonSource('t3/settings.json'), edit), { allowBlank: true });
 }
 
 const clients = { claude, codex, opencode, cursor, t3 };
